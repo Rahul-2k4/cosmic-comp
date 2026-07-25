@@ -11,6 +11,9 @@ endif
 
 RUSTUP := $(shell command -v rustup 2>/dev/null)
 ifeq ($(strip $(RUSTUP)),)
+RUSTUP := $(strip $(shell test -x "$(HOME)/.cargo/bin/rustup" && printf '%s' "$(HOME)/.cargo/bin/rustup"))
+endif
+ifeq ($(strip $(RUSTUP)),)
 CARGO ?= cargo
 RUSTC ?= rustc
 else ifeq ($(strip $(RUST_TOOLCHAIN)),)
