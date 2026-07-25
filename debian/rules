@@ -18,7 +18,7 @@ CARGO ?= cargo
 RUSTC ?= rustc
 else ifeq ($(origin CARGO),environment)
 ifeq ($(strip $(CARGO)),cargo)
-CARGO := $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
+override CARGO := $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
 endif
 RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
 else
@@ -26,6 +26,9 @@ CARGO ?= $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
 RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
 endif
 
+ifeq ($(strip $(CARGO)),cargo)
+override CARGO := $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
+endif
 export CARGO
 export RUSTC
 MAKE_BUILD_VARS = CARGO="$(CARGO)" RUSTC="$(RUSTC)"
