@@ -23,10 +23,20 @@ else ifeq ($(origin CARGO),environment)
 ifeq ($(strip $(CARGO)),cargo)
 override CARGO := $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
 endif
-RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
+ifeq ($(origin RUSTC),undefined)
+RUSTC := $(strip $(shell "$(RUSTUP)" which --toolchain "$(RUST_TOOLCHAIN)" rustc 2>/dev/null))
+ifeq ($(strip $(RUSTC)),)
+RUSTC := rustc
+endif
+endif
 else
 CARGO ?= $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
-RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
+ifeq ($(origin RUSTC),undefined)
+RUSTC := $(strip $(shell "$(RUSTUP)" which --toolchain "$(RUST_TOOLCHAIN)" rustc 2>/dev/null))
+ifeq ($(strip $(RUSTC)),)
+RUSTC := rustc
+endif
+endif
 endif
 
 ifeq ($(strip $(CARGO)),cargo)
