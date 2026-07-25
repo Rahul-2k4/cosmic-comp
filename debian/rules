@@ -1,19 +1,46 @@
 #!/usr/bin/make -f
 
-export sysconfdir = "/usr/share"
+export sysconfdir = /usr/share
 export VENDOR ?= 1
 CLEAN ?= 1
+
+RUST_TOOLCHAIN ?= $(strip $(shell sed -n 's/^channel[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' rust-toolchain.toml 2>/dev/null))
+ifeq ($(RUST_TOOLCHAIN),)
+RUST_TOOLCHAIN := $(strip $(shell sed -n '1p' rust-toolchain 2>/dev/null))
+endif
+
+RUSTUP := $(shell command -v rustup 2>/dev/null)
+ifeq ($(strip $(RUSTUP)),)
+CARGO ?= cargo
+RUSTC ?= rustc
+else ifeq ($(strip $(RUST_TOOLCHAIN)),)
+CARGO ?= cargo
+RUSTC ?= rustc
+else
+CARGO ?= $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
+RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
+endif
+
+export CARGO
+export RUSTC
+MAKE_BUILD_VARS = CARGO="$(CARGO)" RUSTC="$(RUSTC)"
 
 %:
 	dh $@ --with=systemd
 
+override_dh_auto_build:
+	dh_auto_build -- $(MAKE_BUILD_VARS)
+
 override_dh_auto_clean:
 ifeq ($(CLEAN),1)
-	ischroot && make clean || make distclean
+	ischroot && $(MAKE) $(MAKE_BUILD_VARS) clean || $(MAKE) $(MAKE_BUILD_VARS) distclean
 endif
 ifeq ($(VENDOR),1)
-	ischroot || make vendor
+	ischroot || $(MAKE) $(MAKE_BUILD_VARS) vendor
 endif
+
+override_dh_auto_install:
+	dh_auto_install -- $(MAKE_BUILD_VARS)
 
 override_dh_installinit:
 	dh_installinit -r

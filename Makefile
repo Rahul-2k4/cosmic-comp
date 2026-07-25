@@ -5,6 +5,7 @@ libdir = $(prefix)/lib
 sharedir = $(prefix)/share
 
 BINARY = cosmic-comp
+CARGO ?= cargo
 CARGO_TARGET_DIR ?= target
 TARGET = debug
 DEBUG ?= 0
@@ -27,17 +28,17 @@ KEYBINDINGS_CONF="$(DESTDIR)$(sharedir)/cosmic/com.system76.CosmicSettings.Short
 TILING_EXCEPTIONS_CONF="$(DESTDIR)$(sharedir)/cosmic/com.system76.CosmicSettings.WindowRules/v1/tiling_exception_defaults"
 
 all: extract-vendor
-	cargo build $(ARGS)
+	$(CARGO) build $(ARGS)
 
 clean:
-	cargo clean
+	$(CARGO) clean
 
 distclean:
 	rm -rf .cargo vendor vendor.tar target
 
 vendor:
 	mkdir -p .cargo
-	cargo vendor | head -n -1 > .cargo/config
+	$(CARGO) vendor | head -n -1 > .cargo/config
 	echo 'directory = "vendor"' >> .cargo/config
 	[ -n "$(SOURCE_GIT_HASH)" ] && printf '\n[env]\nGIT_HASH = "%s"\n' "$(SOURCE_GIT_HASH)" >> .cargo/config || true
 	tar pcf vendor.tar vendor
