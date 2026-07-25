@@ -27,7 +27,10 @@ RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
 endif
 
 ifeq ($(strip $(CARGO)),cargo)
+ifneq ($(strip $(RUSTUP)),)
+ifneq ($(strip $(RUST_TOOLCHAIN)),)
 override CARGO := $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
+endif
 endif
 export CARGO
 export RUSTC
