@@ -16,6 +16,11 @@ RUSTC ?= rustc
 else ifeq ($(strip $(RUST_TOOLCHAIN)),)
 CARGO ?= cargo
 RUSTC ?= rustc
+else ifeq ($(origin CARGO),environment)
+ifeq ($(strip $(CARGO)),cargo)
+CARGO := $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
+endif
+RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
 else
 CARGO ?= $(RUSTUP) run $(RUST_TOOLCHAIN) cargo
 RUSTC ?= $(RUSTUP) run $(RUST_TOOLCHAIN) rustc
