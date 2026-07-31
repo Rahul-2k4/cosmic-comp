@@ -32,4 +32,7 @@ Depends:
 Recommends:
     cosmic-session,
     libgl1-mesa-dri
-Description: Wayland compositor of pop-os cosmic shell
+Description: Wayland compositor for the COSMIC desktop
+ This package provides the compositor used by the COSMIC desktop environment.
+ It manages Wayland surfaces, windows, outputs, input devices, and rendering,
+ and supports native Wayland clients and Xwayland applications.
